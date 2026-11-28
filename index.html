@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geléia, player de música para Windows</title>
+<meta name="description" content="Player de música para Windows que toca do Jellyfin e das pastas do PC, com scrobbling no Last.fm.">
+<meta name="theme-color" content="#24102a">
+<link rel="icon" href="img/gota.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --jam: #24102a;
+    --jam-2: #321839;
+    --jam-3: #43234b;
+    --jam-deep: #1c0c21;
+    --pulp: #f25c7a;
+    --pulp-ink: #2a0a14;
+    --quince: #ffb86b;
+    --sugar: #fbeff3;
+    --seed: #b79ab9;
+    --lastfm: #e0303f;
+    --display: "Bricolage Grotesque", "Segoe UI Variable Display", system-ui, sans-serif;
+    --body: "Instrument Sans", "Segoe UI Variable Text", system-ui, sans-serif;
+    --wrap: 1180px;
+    --gutter: clamp(16px, 4vw, 40px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--jam);
+    color: var(--sugar);
+    font: 400 17px/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--quince); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+  /* ---------- topo ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px var(--display); }
+  .brand svg { width: 22px; height: 22px; }
+  .top nav { display: flex; align-items: center; gap: 26px; font-size: 15px; }
+  .top nav a { text-decoration: none; color: var(--seed); }
+  .top nav a:hover { color: var(--sugar); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 48px; padding: 0 24px; border-radius: 24px;
+    font: 600 16px var(--body); text-decoration: none; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--pulp); color: var(--pulp-ink); }
+  .btn.primary:hover { background: #f7738d; }
+  .btn.ghost { border-color: var(--jam-3); color: var(--sugar); }
+  .btn.ghost:hover { background: var(--jam-2); }
+  .btn.small { height: 38px; padding: 0 18px; font-size: 14px; }
+  .top .btn.small { color: var(--pulp-ink); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(24px, 4vw, 64px);
+    padding-block: clamp(28px, 6vw, 72px) clamp(40px, 6vw, 80px);
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-variation-settings: "wdth" 75, "opsz" 96;
+    font-size: clamp(96px, 17vw, 236px);
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+    margin-left: -0.04em;
+  }
+  .hero .lede {
+    max-width: 30ch;
+    font: 500 clamp(21px, 2.3vw, 27px)/1.3 var(--display);
+    font-variation-settings: "wdth" 100, "opsz" 24;
+    letter-spacing: -0.01em;
+  }
+  .hero .lede span { color: var(--seed); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .note { margin-top: 14px; font-size: 14px; color: var(--seed); }
+
+  /* ---------- a janela ---------- */
+  .window {
+    position: relative;
+    margin-inline: auto;
+    width: min(1320px, 100% - 2 * var(--gutter));
+  }
+  .window img {
+    width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px #ffffff14, 0 60px 120px -40px #000, 0 30px 80px -50px #f25c7a80;
+  }
+  .window p { margin-top: 16px; font-size: 14px; color: var(--seed); text-align: center; }
+
+  /* ---------- seções ---------- */
+  section.part { padding-block: clamp(80px, 11vw, 150px) 0; }
+  .part h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-variation-settings: "wdth" 88, "opsz" 72;
+    font-size: clamp(40px, 5.6vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.018em;
+    max-width: 17ch;
+  }
+  .part .intro { margin-top: 20px; max-width: 54ch; font-size: 19px; color: var(--seed); }
+  .split {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: clamp(36px, 5vw, 60px);
+  }
+  .split.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .split.flip .facts { order: 2; }
+  .facts { display: grid; gap: 26px; }
+  .facts dt { font: 700 20px/1.25 var(--display); font-variation-settings: "wdth" 100, "opsz" 24; }
+  .facts dd { margin-top: 6px; color: var(--seed); max-width: 46ch; }
+  .facts dd b { color: var(--sugar); font-weight: 600; }
+  .shot img { border-radius: 12px; box-shadow: 0 0 0 1px #ffffff14, 0 40px 80px -40px #000; }
+  .shot figcaption { margin-top: 12px; font-size: 14px; color: var(--seed); }
+  .pair { display: grid; gap: 20px; }
+  .pair .small-shot { width: 62%; margin-left: auto; margin-top: -9%; position: relative; }
+  .pair .menu-shot { width: 40%; margin-right: 6%; }
+  .pair .small-shot img { box-shadow: 0 0 0 1px #ffffff1a, 0 30px 60px -20px #000; }
+
+  /* fontes: as duas origens lado a lado */
+  .sources { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 15px; border-radius: 20px; background: var(--jam-2); font-size: 15px;
+  }
+  .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+  kbd {
+    display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 6px;
+    background: var(--jam-2); border: 1px solid var(--jam-3); border-bottom-width: 2px;
+    font: 600 13px/1.6 var(--body); color: var(--sugar); text-align: center;
+  }
+
+  /* atalhos */
+  .keys { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 40px; }
+  .keys div > :last-child { white-space: nowrap; }
+  .keys div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--jam-2); }
+  .keys span { color: var(--seed); }
+  .keys kbd + kbd { margin-left: 4px; }
+
+  /* sabores */
+  .flavors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 44px; }
+  .flavor { border-radius: 18px; padding: 18px; background: var(--bg); color: var(--fg); min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 0 1px #ffffff12; }
+  .flavor .blob { width: 64px; aspect-ratio: 1; border-radius: 47% 53% 44% 56% / 52% 45% 55% 48%; background: var(--accent); box-shadow: 18px 10px 0 -6px var(--warm); }
+  .flavor b { display: block; font: 700 21px/1.1 var(--display); }
+  .flavor small { opacity: 0.72; font-size: 14px; }
+
+  /* fim */
+  .end { padding-block: clamp(110px, 14vw, 180px) 60px; text-align: center; }
+  .end h2 {
+    font-family: var(--display); font-weight: 800;
+    font-variation-settings: "wdth" 75, "opsz" 96;
+    font-size: clamp(56px, 10vw, 140px); line-height: 0.88; letter-spacing: -0.035em;
+  }
+  .end p { margin: 22px auto 0; max-width: 46ch; color: var(--seed); }
+  .end .cta { justify-content: center; }
+  footer { padding-block: 30px 40px; border-top: 1px solid var(--jam-2); font-size: 14px; color: var(--seed); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer a { color: var(--seed); }
+
+  @media (max-width: 920px) {
+    .hero, .split, .split.flip { grid-template-columns: 1fr; }
+    .split.flip .facts { order: 0; }
+    .flavors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top nav a:not(.btn) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .pair .small-shot { width: 80%; }
+    .pair .menu-shot { width: 64%; }
+    .flavor { min-height: 170px; }
+    .btn { height: 46px; padding: 0 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25c7a" d="M12 2.5c3.6 4.6 6.5 8.3 6.5 12a6.5 6.5 0 0 1-13 0c0-3.7 2.9-7.4 6.5-12z"/><path fill="#ffffff70" d="M9.2 13.2c.4-1.6 1.3-3 2.2-4.2-.2 1.7-.5 3.4-1.2 4.9-.3.6-1.2.1-1-.7z"/></svg>
+    Geléia
+  </a>
+  <nav aria-label="Seções">
+    <a href="#biblioteca">Biblioteca</a>
+    <a href="#player">Player</a>
+    <a href="#lastfm">Last.fm</a>
+    <a href="#windows">Windows</a>
+    <a class="btn primary small" href="https://github.com/rlouback/geleia/releases">Baixar</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Geléia</h1>
+    <div>
+      <p class="lede">Um player de música para Windows que toca a sua coleção. <span>Do servidor Jellyfin e das pastas do PC, numa biblioteca só, com o Last.fm junto.</span></p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/rlouback/geleia/releases">Baixar para Windows</a>
+      </div>
+      <p class="note">Para Windows 10 e 11.</p>
+    </div>
+  </div>
+
+  <figure class="window">
+    <img src="img/janela.jpg" width="1800" height="1127" alt="Janela do Geléia na página de Boards of Canada, com foto grande, gêneros, botões Tocar tudo, Aleatório e Mix e as mais ouvidas no Last.fm; ao lado, o painel Tocando agora com um mix do artista na fila.">
+    <p>A capa do que está tocando tinge a janela. Cada álbum muda um pouco o clima do app.</p>
+  </figure>
+
+  <section class="part wrap" id="biblioteca">
+    <h2>Uma biblioteca, duas origens</h2>
+    <p class="intro">Seus álbuns do servidor e os do computador aparecem juntos, como uma coleção só. Você escolhe o que ouvir sem pensar de onde vem.</p>
+    <div class="sources">
+      <span class="chip" style="--c:#7be0a6">Servidor Jellyfin</span>
+      <span class="chip" style="--c:var(--quince)">Pastas do PC</span>
+      <span class="chip" style="--c:var(--lastfm)">Last.fm</span>
+    </div>
+    <div class="split">
+      <dl class="facts">
+        <div><dt>Jellyfin sem a cara de central de mídia</dt><dd>Entre com usuário e senha ou com o Quick Connect. Só música: nada de filmes, séries ou fotos no caminho.</dd></div>
+        <div><dt>As pastas que você já organizou</dt><dd>FLAC, MP3, M4A, Ogg Vorbis, WAV e AIFF, com as tags e as capas dos próprios arquivos.</dd></div>
+        <div><dt>O mesmo álbum aparece uma vez</dt><dd>Se ele está no servidor e no PC, o Geléia mostra um só e toca o arquivo local.</dd></div>
+        <div><dt>Páginas de artista de verdade</dt><dd>Foto, biografia, as mais ouvidas no Last.fm que você tem, discografia e artistas parecidos da sua biblioteca.</dd></div>
+      </dl>
+      <figure class="shot">
+        <img src="img/album.jpg" width="1800" height="1127" loading="lazy" alt="Página do álbum The Way The Wind Blows, de A Hawk And A Hacksaw, com a lista de faixas; ao lado, outra música tocando e a fila.">
+      </figure>
+    </div>
+  </section>
+
+  <section class="part wrap" id="player">
+    <h2>Feito para ouvir álbuns inteiros</h2>
+    <p class="intro">O áudio é tocado pelo próprio Geléia, fora do navegador embutido. Por isso dá para cuidar dos detalhes que um disco pede.</p>
+    <div class="split flip">
+      <dl class="facts">
+        <div><dt>Sem silêncio entre as faixas</dt><dd>Discos ao vivo e álbuns conceituais seguem emendados, como foram gravados.</dd></div>
+        <div><dt>Volume igual de uma faixa para outra</dt><dd>ReplayGain por faixa, por álbum ou desligado. Vale a partir da próxima música.</dd></div>
+        <div><dt>Equalizador de 10 faixas</dt><dd>Com predefinições para graves, vocal, jazz, clássica e outras, e um controle de pré-amplificação.</dd></div>
+        <div><dt>Letras sincronizadas</dt><dd>Do arquivo .lrc ao lado da música, das tags, do Jellyfin ou do LRCLIB, rolando junto com a faixa.</dd></div>
+        <div><dt>Troca de fone sem parar a música</dt><dd>A saída segue o dispositivo padrão do Windows. Ligou o fone, o som vai para ele.</dd></div>
+        <div><dt>Mini-player por cima das janelas</dt><dd>Capa, faixa e controles numa janelinha que fica à vista enquanto você trabalha. <kbd>Ctrl</kbd> <kbd>M</kbd></dd></div>
+      </dl>
+      <div class="pair">
+        <figure class="shot"><img src="img/eq.jpg" width="980" height="642" loading="lazy" alt="Equalizador com predefinições como Plano, Graves, Vocal, Rock e Jazz, e dez controles de 31 Hz a 16 kHz."></figure>
+        <figure class="shot small-shot"><img src="img/mini.jpg" width="669" height="235" loading="lazy" alt="Mini-player com a capa de Music Has the Right to Children, a faixa Roygbiv do Boards of Canada e os controles."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="part wrap" id="lastfm">
+    <h2>O Last.fm acompanha tudo</h2>
+    <p class="intro">A marquinha vermelha na barra de progresso mostra o ponto em que a faixa vai ser registrada. Depois disso, ela está no seu perfil.</p>
+    <div class="split">
+      <dl class="facts">
+        <div><dt>Registro mesmo sem internet</dt><dd>Uma faixa conta depois de metade dela ou de 4 minutos. Sem conexão, o Geléia guarda e envia quando voltar.</dd></div>
+        <div><dt>Tocando agora no seu perfil</dt><dd>Quem olha o seu Last.fm vê o que está tocando.</dd></div>
+        <div><dt>Favoritar é dar "Amei"</dt><dd>O coração do Geléia e o do Last.fm andam juntos.</dd></div>
+        <div><dt>Seus números na tela</dt><dd>Artistas mais ouvidos em 7 dias, 30 dias, 12 meses ou desde sempre, e os últimos scrobbles.</dd></div>
+        <div><dt>Gêneros da sua coleção</dt><dd>As tags do Last.fm viram gêneros: ambient, post-punk, jazz. Cada um tem a sua página e um mix.</dd></div>
+      </dl>
+      <div class="pair">
+        <figure class="shot"><img src="img/generos.jpg" width="1600" height="1002" loading="lazy" alt="Tela Gêneros com uma grade de mosaicos de capas: Ambient, Electronic, Experimental, Jazz, Punk, Post-Punk, Indie e Punk Rock."></figure>
+        <figure class="shot small-shot"><img src="img/lastfm.jpg" width="1200" height="1000" loading="lazy" alt="Tela Seu Last.fm com barras dos artistas mais ouvidos em 30 dias e a lista de scrobbles recentes."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="part wrap" id="descobrir">
+    <h2>Para quando você não sabe o que ouvir</h2>
+    <div class="split flip">
+      <dl class="facts">
+        <div><dt>Estou com sorte</dt><dd>Sorteia um álbum da sua coleção e começa a tocar. Não gostou, tem desfazer. <kbd>Ctrl</kbd> <kbd>D</kbd></dd></div>
+        <div><dt>Mix surpresa</dt><dd>Sorteia uma faixa e monta 25 em volta dela, com o mesmo artista e artistas parecidos que você tem. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd></dd></div>
+        <div><dt>Mix de um artista ou de um gênero</dt><dd>Pelo botão na página ou pelo menu de qualquer faixa. A fila vira playlist com um clique.</dd></div>
+        <div><dt>Busca em tudo</dt><dd>Artistas, álbuns e faixas enquanto você digita. <kbd>Ctrl</kbd> <kbd>K</kbd></dd></div>
+      </dl>
+      <div class="pair">
+        <figure class="shot"><img src="img/busca.jpg" width="1120" height="1070" loading="lazy" alt="Busca aberta com o texto boards, mostrando artistas e álbuns do Boards of Canada."></figure>
+        <figure class="shot small-shot menu-shot"><img src="img/menu.jpg" width="470" height="308" loading="lazy" alt="Menu de uma faixa com Adicionar à playlist, Favoritar, Ir para o álbum, Ir para o artista e Mix do artista."></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="part wrap" id="windows">
+    <h2>Em casa no Windows</h2>
+    <p class="intro">Os controles de mídia do sistema e as teclas do teclado mexem no Geléia. A miniatura na barra de tarefas tem botões de tocar e pular, e fechar a janela deixa a música tocando na bandeja.</p>
+    <div class="keys" role="list" aria-label="Atalhos de teclado">
+      <div role="listitem"><span>Tocar ou pausar</span><kbd>Espaço</kbd></div>
+      <div role="listitem"><span>Próxima faixa</span><span><kbd>Ctrl</kbd> <kbd>→</kbd></span></div>
+      <div role="listitem"><span>Faixa anterior</span><span><kbd>Ctrl</kbd> <kbd>←</kbd></span></div>
+      <div role="listitem"><span>Buscar</span><span><kbd>Ctrl</kbd> <kbd>K</kbd></span></div>
+      <div role="listitem"><span>Letra</span><span><kbd>Ctrl</kbd> <kbd>L</kbd></span></div>
+      <div role="listitem"><span>Painel Tocando agora</span><span><kbd>Ctrl</kbd> <kbd>J</kbd></span></div>
+      <div role="listitem"><span>Mini-player</span><span><kbd>Ctrl</kbd> <kbd>M</kbd></span></div>
+      <div role="listitem"><span>Estou com sorte</span><span><kbd>Ctrl</kbd> <kbd>D</kbd></span></div>
+    </div>
+  </section>
+
+  <section class="part wrap" id="sabores">
+    <h2>Cinco sabores</h2>
+    <p class="intro">O tema muda as cores da janela inteira. A capa que está tocando continua tingindo tudo em qualquer um deles.</p>
+    <div class="flavors">
+      <div class="flavor" style="--bg:#24102a;--fg:#fbeff3;--accent:#f25c7a;--warm:#ffb86b"><span class="blob"></span><div><b>Amora</b><small>O de sempre</small></div></div>
+      <div class="flavor" style="--bg:#26100e;--fg:#fff1ea;--accent:#ff6a4d;--warm:#ffd37a"><span class="blob"></span><div><b>Goiabada</b><small>Vermelho quente</small></div></div>
+      <div class="flavor" style="--bg:#11142c;--fg:#eef0ff;--accent:#8ea6ff;--warm:#ffc46b"><span class="blob"></span><div><b>Mirtilo</b><small>Azul de madrugada</small></div></div>
+      <div class="flavor" style="--bg:#f5f8e4;--fg:#1e2810;--accent:#4a7f0c;--warm:#b45f00"><span class="blob"></span><div><b>Limão</b><small>Claro e cítrico</small></div></div>
+      <div class="flavor" style="--bg:#faf5ec;--fg:#2b2118;--accent:#b8460f;--warm:#9a6408"><span class="blob"></span><div><b>Pão com manteiga</b><small>Claro e neutro</small></div></div>
+    </div>
+  </section>
+
+  <section class="end wrap">
+    <h2>Abra o pote.</h2>
+    <p>Instale, aponte para o seu servidor ou para as suas pastas e comece a ouvir.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/rlouback/geleia/releases">Baixar para Windows</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Geléia, player de música para Windows.</span>
+  <span>Feito com Tauri, Rust e Svelte. <a href="https://github.com/rlouback/geleia">GitHub</a></span>
+</footer>
+
+</body>
+</html>

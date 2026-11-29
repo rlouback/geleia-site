@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geléia, player de música para Windows</title>
-<meta name="description" content="Player de música para Windows que toca do Jellyfin e das pastas do PC, com scrobbling no Last.fm.">
+<title>Geléia, player de música para Windows e Android</title>
+<meta name="description" content="Player de música para Windows e Android que toca do Jellyfin e das pastas do PC, com scrobbling no Last.fm.">
 <meta name="theme-color" content="#24102a">
 <link rel="icon" href="img/gota.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,6 +202,7 @@
     <a href="#player">Player</a>
     <a href="#lastfm">Last.fm</a>
     <a href="#windows">Windows</a>
+    <a href="#android">Android</a>
     <a class="btn primary small" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia-setup.exe">Baixar</a>
   </nav>
 </header>
@@ -210,11 +211,12 @@
   <div class="wrap hero">
     <h1>Geléia</h1>
     <div>
-      <p class="lede">Um player de música para Windows que toca a sua coleção. <span>Do servidor Jellyfin e das pastas do PC, numa biblioteca só, com o Last.fm junto.</span></p>
+      <p class="lede">Um player de música para Windows e Android que toca a sua coleção. <span>Do servidor Jellyfin e das pastas do PC, numa biblioteca só, com o Last.fm junto.</span></p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia-setup.exe">Baixar para Windows</a>
+        <a class="btn ghost" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia.apk">Baixar para Android</a>
       </div>
-      <p class="note">Para Windows 10 e 11.</p>
+      <p class="note">Para Windows 10 e 11 e Android 8 ou mais novo.</p>
     </div>
   </div>
 
@@ -235,6 +237,7 @@
       <dl class="facts">
         <div><dt>Jellyfin sem a cara de central de mídia</dt><dd>Entre com usuário e senha ou com o Quick Connect. Só música: nada de filmes, séries ou fotos no caminho.</dd></div>
         <div><dt>As pastas que você já organizou</dt><dd>FLAC, MP3, M4A, Ogg Vorbis, WAV e AIFF, com as tags e as capas dos próprios arquivos.</dd></div>
+        <div><dt>Ouça sem rede</dt><dd>Baixe álbuns, playlists e mixes do servidor. As faixas baixadas ganham um selo e tocam no avião, no metrô ou com o servidor desligado.</dd></div>
         <div><dt>O mesmo álbum aparece uma vez</dt><dd>Se ele está no servidor e no PC, o Geléia mostra um só e toca o arquivo local.</dd></div>
         <div><dt>Páginas de artista de verdade</dt><dd>Foto, biografia, as mais ouvidas no Last.fm que você tem, discografia e artistas parecidos da sua biblioteca.</dd></div>
       </dl>
@@ -312,6 +315,24 @@
     </div>
   </section>
 
+  <section class="part wrap" id="android">
+    <h2>No bolso também</h2>
+    <p class="intro">O mesmo Geléia no celular, com a biblioteca do Jellyfin, as músicas do aparelho e o Last.fm. Feito para o dedo: player em tela cheia, toque e segure para o menu.</p>
+    <div class="split">
+      <dl class="facts">
+        <div><dt>Toca com a tela apagada</dt><dd>Os controles ficam na notificação, na tela de bloqueio e no fone Bluetooth. Pausou, é só deslizar a notificação para fechar.</dd></div>
+        <div><dt>Leve a coleção para a rua</dt><dd>Baixe o que quiser ouvir sem rede. A próxima faixa já vem carregada, então o 4G fraco não corta a música.</dd></div>
+      </dl>
+      <dl class="facts">
+        <div><dt>Como instalar</dt><dd>Baixe o <b>Geleia.apk</b> no celular e abra. Na primeira vez, o Android pede para permitir a instalação pelo navegador. Em celulares Samsung, a Proteção automática precisa estar desligada.</dd></div>
+        <div><dt>Para atualizar</dt><dd>Baixe o APK novo e instale por cima. Seus logins e downloads continuam lá.</dd></div>
+      </dl>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia.apk">Baixar para Android</a>
+    </div>
+  </section>
+
   <section class="part wrap" id="sabores">
     <h2>Cinco sabores</h2>
     <p class="intro">O tema muda as cores da janela inteira. A capa que está tocando continua tingindo tudo em qualquer um deles.</p>
@@ -326,15 +347,16 @@
 
   <section class="end wrap">
     <h2>Abra o pote.</h2>
-    <p>Instale, aponte para o seu servidor ou para as suas pastas e comece a ouvir.</p>
+    <p>Instale no PC ou no celular, aponte para o seu servidor ou para as suas pastas e comece a ouvir.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia-setup.exe">Baixar para Windows</a>
+      <a class="btn ghost" href="https://github.com/rlouback/geleia-site/releases/latest/download/Geleia.apk">Baixar para Android</a>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <span>Geléia, player de música para Windows.</span>
+  <span>Geléia, player de música para Windows e Android.</span>
   <span>Feito com Tauri, Rust e Svelte.</span>
 </footer>
 
